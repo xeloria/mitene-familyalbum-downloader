@@ -18,3 +18,9 @@ files/
 # OS noise
 .DS_Store
 Thumbs.db
+# Release artifacts
+*.zip
+SHA256SUMS.txt
+
+# Local run logs
+*.log

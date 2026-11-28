@@ -1,8 +1,27 @@
-# Changelog
+<div align="center">
 
-## 7.1.0
+# 📝 Changelog
 
-### Added
+### 🧾 Every fix, every feature, all in one place
+
+</div>
+
+> 🧭 New here? Start with the [Beginner's Guide](GETTING_STARTED.md) 🌱
+
+## 🚀 Unreleased
+
+### 🐛 Fixed
+
+- 🌐 Authenticate against FamilyAlbum with a desktop browser user-agent. The edge
+  server rejected bare HTTP clients with HTTP 403 before the password form was
+  reached, so every album failed despite a correct password.
+- 🪟 Retry the final `.part` -> media rename when Windows antivirus or the
+  file-indexing service briefly holds the file (WinError 32/5). Previously this
+  aborted an otherwise complete download and lost the file.
+
+## 🗓️ 7.1.0
+
+### ✨ Added
 
 - `--incremental`: stop paging as soon as a page is fully archived. A page is
   only trusted once a previous pass reached the end of the album (`album_state`
@@ -32,7 +51,7 @@
 - Ruff configuration and a `lint` workflow; the unconfigured Pyre template was
   removed.
 
-### Changed
+### 🔄 Changed
 
 - One combined index per `--sync`/`--watch` pass. Previously each concurrent
   album wrote its own `index.html` and the last writer won.
@@ -42,13 +61,13 @@
   login and download requests.
 - The test suite grew to 115 tests; version 7.1.0; source URL updated.
 
-### Verified
+### ✅ Verified
 
 Validated against a live 3,054-item album: password login, full pagination,
 original-file downloads, JPEG magic bytes, EXIF date/offset/model, file mtimes,
 index links, and repeat runs skipping without size warnings.
 
-### Fixed
+### 🐛 Fixed
 
 - **EXIF rewriting invalidated the recorded size.** piexif changes a JPEG's
   byte count after `mark_complete()` runs, so the next run saw a size mismatch
@@ -71,9 +90,9 @@ index links, and repeat runs skipping without size warnings.
   successfully with a truncated archive.
 - Non-retryable errors (400/401/404, ENOSPC, EACCES, EROFS) fail immediately.
 
-## 7.0.1
+## 🗓️ 7.0.1
 
-### Fixed
+### 🐛 Fixed
 
 - **Orphaned `.part` files.** Partial downloads were reconstructed from the
   item's payload, but the extension is only known from the response's
@@ -110,7 +129,7 @@ index links, and repeat runs skipping without size warnings.
 - CLI: `--watch` clamps its interval, survives unexpected errors, and refuses
   to combine with `--dry-run`; saved URLs are normalized.
 
-### Added
+### ✨ Added
 
 - `--config PATH` to load defaults from anywhere.
 - `--timeout SECONDS` for downloads; `request_timeout` is configurable.
@@ -120,7 +139,7 @@ index links, and repeat runs skipping without size warnings.
   CI workflow installs and runs successfully.
 - README development section; real security policy.
 
-### Changed
+### 🔄 Changed
 
 - `Summary` gains `planned`, `renamed`, and `to_dict()`; index writes are atomic.
 - Cache album URLs are listed in stable order.
@@ -129,12 +148,12 @@ index links, and repeat runs skipping without size warnings.
 - Magic-byte sniffing recognises AVIF, 3GP and more MP4 brands.
 - Version bumped to 7.0.1 and the wheel/sdist rebuilt.
 
-## 7.0.0
+## 🗓️ 7.0.0
 
 Rewrite driven by checking the tool's assumptions against a live album. Several
 were wrong, and had been silently damaging archives.
 
-### Fixed
+### 🐛 Fixed
 
 - **Wrong file extensions.** Names were derived from `expiringUrl`, which is a
   re-encoded `.webp` preview for photos and a `.jpg` poster frame for movies.
@@ -161,7 +180,7 @@ were wrong, and had been silently damaging archives.
 - The cache could not create its own parent directory, so `--db` pointing into
   a not-yet-existing `--dest` crashed.
 
-### Added
+### ✨ Added
 
 - `--watch [SECONDS]` — the real polling loop the README always advertised.
   `--sync` remains a single pass for cron.
@@ -178,7 +197,7 @@ were wrong, and had been silently damaging archives.
 - Downloads start while pagination is still running, rather than after it
 - Test suite (70 tests, fully offline) and a CI workflow that runs it
 
-### Changed
+### 🔄 Changed
 
 - Split the single 531-line module into a package.
 - `requires-python` lowered from `>=3.14` to `>=3.11`.
@@ -187,7 +206,7 @@ were wrong, and had been silently damaging archives.
 - Default filename format is now `{date}_{time}-{uuid8}`, e.g.
   `2026-07-31_035944-d9976283.jpg`. Use `--filename-template` to change it.
 
-### Notes
+### 📌 Notes
 
 `originalHash` in the album payload looks like an integrity digest but does not
 match the bytes the download endpoint serves — it is computed on the uploading

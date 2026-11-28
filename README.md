@@ -1,58 +1,69 @@
+<div align="center">
+
 # 📸 Mitene Family Album Downloader
 
-> An asynchronous Python archiver for **Mitene / FamilyAlbum** share links — original files, correct extensions, real EXIF, verified sizes, and resumable downloads.
+### 🧠 Turn a FamilyAlbum share link into a clean, restorable folder of originals
+
+> An asynchronous Python archiver for **Mitene / FamilyAlbum** share links —
+> original files, correct extensions, real EXIF, verified sizes, and resumable downloads.
 
 [![Tests](https://github.com/xeloria/mitene-familyalbum-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/xeloria/mitene-familyalbum-downloader/actions/workflows/tests.yml)
 [![Lint](https://github.com/xeloria/mitene-familyalbum-downloader/actions/workflows/lint.yml/badge.svg)](https://github.com/xeloria/mitene-familyalbum-downloader/actions/workflows/lint.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Tests](https://img.shields.io/badge/tests-115%20passing-brightgreen)
+
+**🌱 Brand new here? Start with the [Beginner's Guide →](GETTING_STARTED.md)**
+
+</div>
+
+---
+
+## 📑 Table of contents
+
+- [✨ Why this tool?](#-why-this-tool)
+- [🚀 Quick start](#-quick-start)
+- [🧭 First-time user? Read this](#-first-time-user-read-this)
+- [🔗 Supported links & troubleshooting](#-supported-links--troubleshooting)
+- [📂 Output layout](#-output-layout)
+- [🍳 Everyday recipes](#-everyday-recipes)
+- [🧾 CLI reference](#-cli-reference)
+- [⚙️ Configuration](#️-configuration)
+- [🧪 Development](#-development)
+- [🔐 Privacy & security](#-privacy--security)
+- [🧾 Version](#-version)
+- [⚖️ License](#-license)
 
 ---
 
 ## ✨ Why this tool?
 
-FamilyAlbum's web viewer is great for browsing, but a poor archive. This tool keeps a **local, restorable copy** of the album:
+FamilyAlbum's web viewer is great for browsing, but a poor archive. This tool keeps a
+**local, restorable copy** of the album:
 
-- 🖼️ **Original uploads** — downloads `/media_files/<uuid>/download`, not the `.webp` preview or `.jpg` video poster.
-- 🧩 **Correct extensions** — derived from the real `contentType` and response headers, so photos are `.jpg` and videos are `.mp4`.
-- 📅 **Real metadata** — `DateTimeOriginal`, timezone offset, camera model, orientation, and GPS written into JPEGs; file mtimes set for every format.
-- 💬 **Comments preserved** — Markdown and/or JSON, nested per year/month.
-- 🗂️ **Sidecars & gallery** — optional per-file JSON plus a self-contained `index.html` and `index.csv`.
-- 🔁 **Safe resume** — streams to `.part`, validates `Content-Length`, handles servers that ignore `Range`, and only renames complete files.
-- ⚡ **Incremental sync** — after one full pass, stop after the first page that is already archived.
-- 🧰 **Repair mode** — fixes v6's mislabelled files in place and updates the cache and gallery links.
-- 🛡️ **Honest errors** — expired links, used invitations, disabled browser accounts, and wrong login pages are explained instead of "payload not found".
-- 🧪 **Offline test suite** — 115 tests, no network needed.
-- 🖥️ **Cross-platform** — Windows, macOS and Linux; safe filenames and atomic writes.
-
----
-
-## 📦 Installation
-
-Requires **Python 3.11+**.
-
-```bash
-git clone https://github.com/xeloria/mitene-familyalbum-downloader.git
-cd mitene-familyalbum-downloader
-python -m pip install .
-```
-
-Development install (adds pytest + ruff):
-
-```bash
-python -m pip install -e ".[dev]"
-```
-
-Build a wheel and sdist locally:
-
-```bash
-python -m pip install build
-python -m build
-```
+| Feature | What you get |
+| :--- | :--- |
+| 🖼️ **Original uploads** | Downloads `/media_files/<uuid>/download`, not the `.webp` preview or `.jpg` video poster |
+| 🧩 **Correct extensions** | Derived from the real `contentType` and response headers, so photos are `.jpg` and videos are `.mp4` |
+| 📅 **Real metadata** | `DateTimeOriginal`, timezone offset, camera model, orientation and GPS written into JPEGs; file mtimes set for every format |
+| 💬 **Comments preserved** | Markdown and/or JSON, nested per year/month |
+| 🗂️ **Sidecars & gallery** | Optional per-file JSON plus a self-contained `index.html` and `index.csv` |
+| 🔁 **Safe resume** | Streams to `.part`, validates `Content-Length`, handles servers that ignore `Range`, and only renames complete files |
+| ⚡ **Incremental sync** | After one full pass, stop after the first page that is already archived |
+| 🧰 **Repair mode** | Fixes v6's mislabelled files in place and updates the cache and gallery links |
+| 🛡️ **Honest errors** | Expired links, used invitations, disabled browser accounts and wrong login pages are explained instead of "payload not found" |
+| 🧪 **Offline test suite** | 115 tests, no network needed |
+| 🖥️ **Cross-platform** | Windows, macOS and Linux; safe filenames and atomic writes |
 
 ---
 
 ## 🚀 Quick start
+
+Requires **Python 3.11+**.
+
+```bash
+python -m pip install .
+```
 
 Download an album:
 
@@ -67,7 +78,7 @@ printf '%s' "$ALBUM_PASSWORD" | mitene_download \
   --url "https://mitene.us/f/XXXXXXXXXX" --password-stdin
 ```
 
-PowerShell:
+**PowerShell:**
 
 ```powershell
 $env:ALBUM_PASSWORD | mitene_download --url "https://mitene.us/f/XXXXXXXXXX" --password-stdin
@@ -99,6 +110,24 @@ mitene_download
 
 ---
 
+## 🧭 First-time user? Read this
+
+New to command-line tools, or just want the safest path? Follow the
+**[📖 Beginner's Guide](GETTING_STARTED.md)** — it walks you through finding the
+right link, testing safely, doing the real download, and keeping your archive up
+to date. ⏱️ About 5 minutes.
+
+The short version:
+
+1. 🌐 Open the album in your **browser** and copy the address bar URL. It should contain `/f/`.
+2. 🔐 Run a **dry run** first to check the password and see what will be downloaded.
+3. 💾 Run the real download with `--password-stdin` and a destination folder.
+4. 🔄 Re-run the same command any time — finished files are skipped automatically.
+
+> ⚠️ **Never commit** `config.json`, `cache.db`, or your album folder to Git. They can contain passwords or private media.
+
+---
+
 ## 🔗 Supported links & troubleshooting
 
 Use the **album share URL** from the browser version:
@@ -117,7 +146,7 @@ These are **not album links**:
 | `https://family-album.com/web/login` | Computer-upload site login; it cannot view albums |
 | Bare `https://family-album.com/` or `https://mitene.us/` | Marketing / home page |
 
-Common errors:
+Common errors, in plain English:
 
 | Message | Meaning | Fix |
 | :--- | :--- | :--- |
@@ -125,6 +154,7 @@ Common errors:
 | 🚫 `share link is unknown, expired, or its browser-version account has been disabled` | The `/f/...` URL 404s; inactive browser accounts are disabled by FamilyAlbum | Ask an album admin to send a new invitation |
 | 🔍 `Could not find the gon.media payload` | The URL is a home/login/error page, not an album page | Copy the album URL from the browser address bar |
 | 🔒 `Invalid album password` | Wrong password, or the form format changed | Re-check the password; prefer `--password-stdin` |
+| 403 ❌ `album password or session was rejected` | The site refused the request (bad password, expired session, or an unrecognised client) | Re-check the password; this build sends a browser user-agent automatically |
 
 > 💡 Invitation links are single-use and tied to the browser account creation flow. This tool intentionally consumes the durable `/f/<token>` album link, not the `/2d/...` invitation.
 
@@ -146,7 +176,26 @@ In `--sync` / `--watch`, one combined index covers every album in the pass.
 
 ---
 
-## 🧭 CLI reference
+## 🍳 Everyday recipes
+
+| 🎯 Goal | Command |
+| :--- | :--- |
+| 🔍 Check a link and password first | `mitene_download --url "URL" --password-stdin --dry-run --limit 10` |
+| 📥 Download everything | `echo PASSWORD \| mitene_download --url "URL" --password-stdin --dest ./archive` |
+| 🖼️ Photos only | `... --media-type photos` |
+| 🎬 Videos only | `... --media-type videos` |
+| 📅 One month only | `... --start-date 2026-07-01 --end-date 2026-07-31` |
+| 🗂️ Build a browsable gallery | `... --index --sidecar` |
+| ⚡ Fast repeat runs | `... --incremental` (after one complete pass) |
+| 🔄 Auto-sync every 10 minutes | `... --watch 600` |
+| 🧰 Fix old mislabelled files | `mitene_download --repair --dest ./archive` |
+| 🤖 Script it | `... --json-log` (one JSON summary on stdout) |
+
+Exit codes: `0` success · `1` some files failed · `2` album/URL error · `130` interrupted.
+
+---
+
+## 🧾 CLI reference
 
 | Argument | Description | Default |
 | :--- | :--- | :--- |
@@ -178,8 +227,6 @@ In `--sync` / `--watch`, one combined index covers every album in the pass.
 | `--no-exif` | Skip EXIF (file times still set) | `False` |
 | `--exiftool` | Use the `exiftool` binary (HEIC/PNG/MP4 too) | `False` |
 | `--index` | Write `index.html` and `index.csv` | `False` |
-
-Exit codes: `0` success · `1` some files failed · `2` album/URL error · `130` interrupted.
 
 ---
 
@@ -232,10 +279,12 @@ The suite is fully offline: HTTP is replaced with fake sessions, and every test 
 
 ## 🧾 Version
 
-**7.1.0** — live-verified authentication, full pagination, original downloads, JPEG EXIF, gallery links, and repeat-run skips. See [`CHANGELOG.md`](CHANGELOG.md) for the full history.
+**7.1.0** — live-verified authentication, full pagination, original downloads, JPEG EXIF,
+gallery links, and repeat-run skips. See [`CHANGELOG.md`](CHANGELOG.md) for the full history
+and [`RELEASE_NOTES.md`](RELEASE_NOTES.md) for the release summary.
 
 ---
 
 ## ⚖️ License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Made with 💛 for families who want to keep their memories.

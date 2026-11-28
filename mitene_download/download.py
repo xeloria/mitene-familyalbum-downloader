@@ -51,6 +51,27 @@ def _is_fatal(exc: BaseException) -> bool:
     return isinstance(exc, OSError) and exc.errno in _FATAL_ERRNOS
 
 
+# On Windows, antivirus and the file-indexing service can hold a file for a
+# moment after its handle closes. The final `.part` -> media rename then raises
+# WinError 32/5 (both surface as errno EACCES), which `_is_fatal` treats as
+# permanent -- losing an otherwise complete download. Rename with a short
+# backoff instead; this is safe on every platform because a sharing violation
+# does not occur on POSIX and the first attempt still succeeds immediately.
+_RENAME_ERRNOS = frozenset({errno.EACCES, errno.EPERM})
+
+
+async def _atomic_replace(source: Path, target: Path) -> None:
+    """Rename ``source`` to ``target``, riding out transient file locks."""
+    for attempt in range(10):
+        try:
+            os.replace(source, target)
+            return
+        except OSError as exc:
+            if exc.errno not in _RENAME_ERRNOS or attempt == 9:
+                raise
+            await asyncio.sleep(0.1 * (attempt + 1))
+
+
 class Outcome(str, Enum):
     DOWNLOADED = "downloaded"
     SKIPPED = "skipped"
@@ -265,7 +286,7 @@ async def _stream_to_disk(
         target_part = final_path.with_name(final_path.name + PART_SUFFIX)
         if part_path is not None and part_path != target_part and part_path.exists():
             # Extension changed since the previous attempt; carry the bytes over.
-            os.replace(part_path, target_part)
+            await _atomic_replace(part_path, target_part)
         part_path = target_part
 
         if resuming:
@@ -315,7 +336,7 @@ async def _stream_to_disk(
     checksum = digest.hexdigest()
 
     # Only now does a complete-looking file appear at the final path.
-    os.replace(part_path, final_path)
+    await _atomic_replace(part_path, final_path)
     return final_path, written, checksum
 
 

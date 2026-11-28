@@ -36,6 +36,23 @@ from .options import Options
 
 logger = logging.getLogger(__name__)
 
+# FamilyAlbum's edge rejects bare aiohttp clients with HTTP 403 (it expects a
+# real browser). Sending a normal desktop browser profile makes the share page
+# and its password form load, and is otherwise harmless to the CDN downloads.
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": (
+        "text/html,application/xhtml+xml,application/xml;q=0.9,"
+        "image/avif,image/webp,*/*;q=0.8"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+    "Upgrade-Insecure-Requests": "1",
+}
+
 
 @dataclass
 class Summary:
@@ -199,7 +216,9 @@ async def process_album(
         or options.media_type != "all"
     )
 
-    async with aiohttp.ClientSession(connector=connector) as session:
+    async with aiohttp.ClientSession(
+        connector=connector, headers=BROWSER_HEADERS
+    ) as session:
         client = AlbumClient(
             session,
             album_url,
